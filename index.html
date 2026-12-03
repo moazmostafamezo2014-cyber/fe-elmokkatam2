@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport">
+content="width=device-width, intial-scale=1">
+<title>Fe elmokkatam 2d</title>
+
+<style>
+*{box-sizing:border-box;}
+
+body {
+margin:0;
+background:#101820;
+color=white;
+font-family:Arial,sans-sherif
+text-align:center;
+padding-bottom:130px;
+}
+
+h1 }
+color:#00e5ff;
+letter-spacing:3px;
+}
+
+button }
+border:0;
+border-radius:12px;
+padding:13px; 20px;
+margin:6px;
+
+background:liner-gradient(#00e5ff,#008da5);
+color:#001820;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+}
+
+#menu { padding:15px; }
+#game { display:none; }
+
+#hud {
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:6px;
+padding:8px;
+max-width:500px;
+margin:auto;
+}
+
+.stat {
+background:#203543;
+border:1px solid #00cce5;
+border-raduis:9px;
+padding:8px 3px;
+font-size:12px;
+}
+
+.stat b {
+display:block;
+color:#00e55ff;
+font-size:12px;
+margin-top:5px;
+}
+
+#canvas {
+width:min(96vw,420px);
+height:auto;
+display:block;
+margin:auto;
+border:3px solid #00e5ff;
+border-radius:8px;
+touch-action:none;
+#controls {
+display:none;
+position:fixed;
+bottom:8px;
+left:0;
+right:0;
+z-index:100;
+flex-direction:column;
+align-items:center;
+gap:7px;
+pointer-events:none;
+}
+
+.control-row {
+dispay:flex;
+justify-content:center;
+gap:12px;
+}
+
+#controls button {
+width:65px;
+height:58px;
+padding:0;
+margin:0;
+font-size:32px;
+color:white;
+
+background:liner-gradient(#00dfff,#007f99);
+border:2px solid white;
+border-radius:15px;
+touch-action:none;
+user-select:none;
+pointer-events:auto;
+}
+
+#gameover {
+display:none;
+position:fixed;
+inset:0;
+z-index:99999;
+background:rgba(0,0,0,0.90);
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+#result box {
+background:#203543;
+border:3px solid #00e5ff;
+}
+
+#result title {
+font-size:35px;
+color:#ff3030;
+margin:10px;
+}
+
+#resultbox p {
+font-size17px;
+}
+
+#quitBtn {
+
+background:liner-gradient(#ff5252,#b71c1c);
+ color:white;
+ }
+ 
+ </style>
+ </head>
+ 
+ <body>
+ 
+ <h1>FE Elmokkatam</h1>
+ 
+ <div id="menu">
+  <h2>CHOOSE DIFFICULTY</h2>
+  <button oneclick="startgame('Easy')">EASY</
+ button>
+  <button
+  oneclick="startgame('Medium')">MEDIUM</button>
+   <button
+   oneclick="startgame('Hard')">HARD</button>
+   <p>WASD / ARROW KEYS</P>
+   </div>
+   
+   <div id="game">
+   
+    <div id="hud">
+	  <div class="stat">SPEED<b
+	  id="speed">0</b></div>
+	       <div class="stat">FUEL<b>100%</b></div>
+		   <div class="stat"TIME<bid="timer">0.0</b></div>
+			<div class="stat">DISTANCE<bid="distance">0m</b><div>
+			<div class="stat">LEVEL<bid="level">Easy</bid></div>
+		    <div class="stat">GOAL<bid>3000m</b></div>
+			  </div>
+			  
+			  <canvas id="canvas" width="420"
+height="700"></canvas>
+</div>
+
+<div id="controls">
+	<div class="control-row">
+	<button id="left">a/button>
+	<button id="up">w</button>
+	<button id="right">d</button>
+</div>
+<div class="control-row">
+	<button id="down">s</button>
+</div>
+</div>
+
+<div id="gameover">
+ <div id="resultbox">
+   <h2 id="resulttitle">YOULOSE!</h2>
+   <p id="resulttime">TIME 0s</p>
+   >p id="resultDistance">DISTANCE:0m</P>
+   
+   <button oneclick="startgame(difficulty)">PLAY AGAIN 
+</button>
+
+<button id="quitbtn" oneclick="goMenu()">quit
+</button>
+</div>
+</div>
+
+<script>
+
+const
+canvas=document.getElementByld("canvas");
+const ctx=canvas.getcontext("2d");
+
+let player={x:186,y:550,w:48,h:85};
+let cars=[];
+let trees=[];
+let keys=[];
+
+let speed=0;
+let distance=0;
+let time=0;
+let roadline=0;
+let running=false;
+let lasttime=0;
+let spawntime=0;
+let difficulty="Easy";
+let animationld=null;
+
+const goal=3000;
+
+const setting={
+	Easy:{max:12,spawn:1.5},
+	meduim:{max:17,spawn:1.1},
+	hard:{max:22,spawn:0.8}
+	};
+	
+	function startgame (level){
+if(animationld!==null){
+	cancel animationframe(animationld);
+	}
+	
+	difficulty=level;
+	
+	player.x=186;
+	speed=0
+	distance=0;
+	time=0;
+	roadline=0;
+	cars=[];
+	trees=[];
+	spawntime=0;
+	keys={};
+	
+	for(let i=0;i<12;i++({
+	trees.push({
+	x:math.random()<0.5?15:390,
+	y:i*75
+});
+}
+
+document.getelementbyld("menu").style.display="none";
+
+document.getElementByld("game").style.display="none";
+
+document.getElementByld("controls").style.display="flex";
+
+document.getElementByld("GameOver").style.display="none";
+
+document.getElementByld("level").textContent=level;
+
+	running=true;
+	lasttime=performance.now();
+	
+	draw();
+	
+	animationld=requestanimationframe(loop);
+	}
+	
+	function drawCar(x,y,color,w=48,h=85) {
+	
+ctx.fillstyle="#111";
+
+ctx.fillrect(x-5,y+14,7,19);
+ctx.fillrect(x+w-2,y+14,7,19);
+ctx.fillrect(x-5,y+55,7,19);
+ctx.fillrect(x+w-2,y+55,7,19);
+
+ctx.fillstyle=color;
+ctx.beginpath();
+ctx.roundrect(x,y,w,h,10);
+ctx.fill();
+
+ctx.fillstyle="#182b3b";
+ctx.fillrect(x+7,y+15,w-14,19);
+ctx.fillrect(x+7,y+50,w-14,17);
+
+ctx.fillstyle="#fff6a0";
+ctx.fillrect(x+5,y+3,10,5);
+ctx.fillrect(x+w-15,y+h+3,10,5
+
+ctx.fillstyle="ff3030";
+ctx.fillrect(x+5,y+h-6,10,4);
+ctx.fillrect(x+w-15,y+h-6,10,4
+}
+
+function drawRoad(){
+
+ctx.fillstyle="#226b31";
+ctx.fillrect(0,0,420,700)
+
+trees.foreach(t=>{
+
+ctx.fillstyle="#174e24";
+ctx.beginpath();
+ctx.arc(t,x,t,y,17,0,math.pi*2);
+ctx.fill();
+
+ctx.fillstyle="#329a3d";
+ctx.beginpath();
+ctx.arc(t.x-3,t.y-4,12,0,math.pi*2);
+ctx.fill();
+});
+
+ctx.fillstyle="#34383e";
+ctx.fillrect(45,0,330,700);
+
+ctx.fill="white";
+ctx.fillrect(45,0,5,700);
+ctx.fillrect(370,0,6,700);
+
+ctx.fillstyle="#ffcc00";
+
+for(let y=-70;y<700;y+=100){
+	ctx.fillrect(53,y+roadline,4,45);
+	ctx.fellrect(363,y+roadline,4,45);
+}
+
+ctx.fillstyle="white";
+
+for(let y=-100;y+=120){
+	ctx.fillrect(155,y+roadline,5,60);
+	ctx.fillrect(260,y+roadline,5,60);
+ }
+}
+
+function spawncar(){
+
+let lanes=[75,185,295];
+let lane=lanes[math.floor(math.random()*3)];
+
+cars.push({
+x:lane,
+y:-100,
+w:48,
+h:85
+color:
+["#e53935","#2979ff","#ffca28","#9c27b0"]
+	[math.floor(math.random()*4)]
+ });
+ }
+ 
+ function collision(a,b){
+ 
+ return a.x+9<b.w-9&&
+ a.x+a.w-9>b.x+b.w-9&&
+ a.y+12<b.y+b.h-12&&
+ a.y+a.h-12>b.y12;
+ }
+ 
+ function update(dt){
+	const setting=settings[difficulty];
+	
+	if(keys.w || keys.arrowup){
+	speed+=10*dt;
+	}else{
+	speed-=3*dt;
+	
+	}
+	if(keys.s||keys.arrowdown){
+		speed-=14*dt;
+		}
+speed=math.max(0,math.min(setting.max.speed));
+
+if(keys.a||keys.arrowleft)player-=250*dt;
+if(Keys.d||keys.arrowright)
+player.x+=250*dt;
+
+
+player.x=math.max(55,math.min(317,player.x));
+
+distance+=speed*5dt;
+time+=dt;
+
+roadline=(roadline+speed*35*dt)%120;
+
+trees.foreach(t=>{
+
+t.y+=(speed*35+70)*dt;
+
+if(t.y>730){
+t.y=-30;
+t.x=math.random()<0.5?15:390;
+}
+});
+
+spawntime+=dt;
+
+if(spawntime>setting.spawn){
+	spawncar();
+	spawntime=0;
+}
+
+cars.foreach(car=>{
+	car.y+=(speed*35+90)*dt;
+	});
+	cars=cars.filter(car=>car.y<750);
+	
+	for(let car of cars){
+	if(collision(player.car)){
+		endGame(false);
+		return;
+		}
+	}
+	if(distance>=goal){
+		distance=goal;
+		endGame(true);
+		}
+	}
+	function draw(){
+		drawroad();
+		
+		cars.foreach(car.x,car.y,car.color);
+	});
+	
+	drawCar(player.x,player.y,"#00d9ff");
+	
+	
+	document.getElementByld("speed").textcontent=
+		math.round(speed*10)+"km/h";
+		
+		
+		document.getElementByld("timer").text.content=
+		time.tofixed(1)+"s";
+		
+		
+		document.getElementByld("distance").textcontent=
+		math.floor("distance"}+"m";
+}
+
+function loop(now) {
+
+if(!running) return;
+
+let dt=math.min((now-lasttime)/1000,0,0.04);
+lasttime=now;
+
+update(dt);
+
+if(!running) return;
+
+draw();
+
+animationld=requestanimationframe(loop);
+}
+
+function endgame(won){
+
+if(!running) return;
+
+running=false;
+keys={};
+
+
+document.getElementByld("controls").style.display="none";
+
+  const
+title=document.getElementByld("resulttitle");
+
+if(won){
+
+	title.textcontent"YOUU WONN!!";
+	title.style.color"#00e5ff";
+	}else{
+	title.text.content="YOU LOSE";
+	title.style.color="#ff3030";
+	}
+	
+	
+	document.getElementByld("resulttime").textcontent=
+	"TIME"+time.tofixed(2)+"seconds";
+	
+	
+	document.getElementByld("resultDistance").textcontent=
+	"DISTANCE:"+math.floor(distance)+"m";
+	
+	
+	document.getElementByld("gameover").style.display="flex";
+	}
+	
+	function goMenu(){
+	
+	running=false;
+	keys={};
+	
+if(animationld!)==null){
+	cancelanimationframe(animationld);
+	animationld=null;
+	}
+	
+	document.getElementByld("gameover").style.display="none";
+	
+	document.getElementByld("game").style.display="none";
+	
+	document.getElementByld("controls").style.display="none";
+	
+	document.getElementByld("menu").style.display="block";
+}
+
+document.addEventlistener("keydown",e=>{
+
+let k=e.ket.toLowerCase();
+
+
+if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){
+	e.preventDefault();
+	key[k]=true;
+	}
+});
+
+document.addeventlistener("keyup",e=>{
+	keys[e.key.tolowercase()]=false;
+});
+
+function setupbutton (id,key){
+
+const btn=document.getElementByld(id);
+
+btn.addeventlistener("pointerdown",e=>{e.preventDefault();
+
+if(!runnung) return
+
+keys[key]=true
+btn.setpointercapture(e.pointerld);
+});
+
+
+["pointerup","pointercancel","lostpointercapture"].foreach(event=>{
+	btn.addEventlistener(event,()=>{
+		keys[key]=false;
+		});
+	});
+)
+
+setupbutton("left","arrowleft");
+setupbutton("right","arrowright");
+setupbutton("up","arrowup");
+setupbutton("down","arrowdown");
+
+</script>
+</body>
+</html>
